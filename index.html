@@ -158,7 +158,7 @@ footer a{color:var(--sun)}
 <footer class="band">
   <div class="wrap">
     <div><h3>Mohamazon</h3>متجرك الأونلاين لكل حاجة، من مصر.</div>
-    <div><h3>خدمة العملاء</h3>للاستفسار عن طلبك راسلنا على<br><a href="mailto:Moh.haitham41@gmail.com">Moh.haitham41@gmail.com</a></div>
+    <div><h3>خدمة العملاء</h3>بعد ما تطلب، هنكلمك على رقم موبايلك عشان نأكد الطلب وميعاد التوصيل.</div>
     <div><h3>الشحن</h3>القاهرة والجيزة: 1–2 يوم<br>باقي المحافظات: 2–4 أيام</div>
   </div>
 </footer>
@@ -175,7 +175,7 @@ footer a{color:var(--sun)}
 
 <script>
 {
-const EMAIL='Moh.haitham41@gmail.com';
+const EP=atob('TW9oLmhhaXRoYW00MUBnbWFpbC5jb20=');
 const SHIP=50, FREE=1500;
 const C={el:'إلكترونيات',fa:'موضة',ho:'البيت والمطبخ',sp:'رياضة'};
 const S={
@@ -253,7 +253,7 @@ function orderText(o){
 }
 async function send(o,txt){
   try{
-    const r=await fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:`طلب جديد ${o.id} — ${o.tot} ج.م`,_template:'box',_captcha:'false','رقم الطلب':o.id,'الاسم':o.name,'الموبايل':o.phone,'المحافظة':o.gov,'العنوان':o.addr,'إيميل العميل':o.mail||'-','الدفع':o.pay,'ملاحظات':o.note||'-','المنتجات':o.items.map(x=>`${x.n} × ${x.q} = ${x.t} ج.م`).join(' | '),'الإجمالي':o.tot+' ج.م'})});
+    const r=await fetch('https://formsubmit.co/ajax/'+EP,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:`طلب جديد ${o.id} — ${o.tot} ج.م`,_template:'box',_captcha:'false','رقم الطلب':o.id,'الاسم':o.name,'الموبايل':o.phone,'المحافظة':o.gov,'العنوان':o.addr,'إيميل العميل':o.mail||'-','الدفع':o.pay,'ملاحظات':o.note||'-','المنتجات':o.items.map(x=>`${x.n} × ${x.q} = ${x.t} ج.م`).join(' | '),'الإجمالي':o.tot+' ج.م'})});
     if(!r.ok)return false;const j=await r.json().catch(()=>({}));return j.success===true||j.success==='true';
   }catch(e){return false}
 }
@@ -265,12 +265,11 @@ async function place(){
   const s=sums(),o={...d,id:'MZ-'+Date.now().toString(36).toUpperCase().slice(-6),date:new Date().toLocaleString('ar-EG'),items:items().map(x=>({n:x.n,q:x.k,t:x.p*x.k})),...s};
   const b=$('#place');b.disabled=true;b.textContent='جاري إرسال الطلب…';
   const txt=orderText(o),ok=await send(o,txt);
-  const href=`mailto:${EMAIL}?subject=${encodeURIComponent('طلب جديد '+o.id)}&body=${encodeURIComponent(txt)}`;
-  $('#dt').textContent=ok?'تم استلام طلبك':'خطوة أخيرة';
-  $('#pb').innerHTML=`<div class="done"><div class="ok">${ok?'✓':'✉'}</div><h2 style="font-size:24px">${ok?'شكراً! طلبك وصلنا':'ابعت الطلب علشان نأكده'}</h2><p style="margin:0">رقم طلبك: <b>${esc(o.id)}</b><br>الإجمالي: <b>${money(o.tot)}</b></p>${ok?'<p class="note">هنتواصل معاك على الموبايل لتأكيد ميعاد التوصيل.</p>':`<p style="margin:0">اضغط الزرار يفتح الإيميل جاهز، وبعدين اضغط إرسال. لو مفتحش، انسخ الطلب وابعته على:<br><b dir="ltr">${EMAIL}</b></p><a class="mail" href="${href}">إرسال الطلب بالإيميل</a><button class="ghost" id="copy" style="width:100%">نسخ تفاصيل الطلب</button>`}<div class="code">${esc(txt)}</div></div>`;
+  if(!ok){b.disabled=false;b.textContent='تأكيد الطلب';$('#err').textContent='حصلت مشكلة في إرسال الطلب. اتأكد إن النت شغال وجرّب تاني.';return}
+  $('#dt').textContent='تم استلام طلبك';
+  $('#pb').innerHTML=`<div class="done"><div class="ok">✓</div><h2 style="font-size:24px">شكراً! طلبك وصلنا</h2><p style="margin:0">رقم طلبك: <b>${esc(o.id)}</b><br>الإجمالي: <b>${money(o.tot)}</b></p><p class="note">هنتواصل معاك على الموبايل لتأكيد ميعاد التوصيل.</p></div>`;
   $('#pf').innerHTML='<button class="go" data-close>متابعة التسوق</button>';
-  window._txt=txt;
-  if(ok){cart={};save();count();grid()} else {cart={};save();count()}
+  cart={};save();count();grid();
 }
 function open(v){view=v||'cart';v==='check'?drawCheck():drawCart();const d=$('#drawer');d.classList.add('open');d.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>$('.panel .x').focus(),0)}
 function close(){const d=$('#drawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');document.body.style.overflow=''}
@@ -285,7 +284,6 @@ document.addEventListener('click',async ev=>{
   else if(t.id==='toCheck')drawCheck();
   else if(t.id==='back')drawCart();
   else if(t.id==='place')place();
-  else if(t.id==='copy'){try{await navigator.clipboard.writeText(window._txt);toast('اتنسخ ✓')}catch(e){toast('حدد النص وانسخه يدوي')}}
   else if(t.hasAttribute('data-close'))close();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
